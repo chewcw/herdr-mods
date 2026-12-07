@@ -24,3 +24,5 @@ target/
 # Generated API declarations (uncomment to ignore instead of pinning)
 # mods/**/*.d.ts
 # herdr.d.ts
+
+.worktrees/
