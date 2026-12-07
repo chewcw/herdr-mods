@@ -487,7 +487,16 @@
         {
           "id": "work-bottom",
           "type": "row",
-          "children": [],
+          "children": [
+            {
+              "id": "centered-watcher",
+              "type": "block",
+              "hidden": true,
+              "content": {
+                "mod": "centered-view"
+              }
+            }
+          ],
           "size": {
             "px": 8
           }
