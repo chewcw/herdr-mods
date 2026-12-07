@@ -57,7 +57,7 @@ function appIcon(program, size, t) {
     : image(program.icon).size(size).flex_none();
 }
 
-function mark(t, status, compact = false, toggle = null, wide = true) {
+function mark(t, status, compact = false, toggle = null, wide = true, manual = false) {
   const clickable = el => toggle
     ? el.id(toggle.id).cursor_pointer().tooltip(toggle.title).py(3)
       .on_click((_e, cx) => { cx.stop_propagation(); toggle.onToggle(cx); })
@@ -68,7 +68,8 @@ function mark(t, status, compact = false, toggle = null, wide = true) {
   if (status === "working") return clickable(slot.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900)));
   const dot = div().size(8).rounded_full();
   if (status === "idle") return clickable(slot.child(dot.border(1.5).border_color(t.idle ?? t.dim)));
-  return status === "done" ? clickable(slot.child(dot.bg(t.done))) : slot;
+  // A manual unread mark keeps the Done status but paints amber, so a row the user flagged reads apart from a truly finished row.
+  return status === "done" ? clickable(slot.child(dot.bg(manual ? "#EAA100" : t.done))) : slot;
 }
 
 // Agent address -> helpers folded (true) or shown (false), as the person last chose. Read fresh
@@ -265,7 +266,7 @@ export class AgentList {
           })
           .child(svg(`mods/workspace-chrome/${a.pinned ? "pin-off" : "pin"}.svg`).size(13))))
       .when(this.hovered !== a.address, el => el.child(div().flex_none().text_size(11.5).text_color(t.dim).child(duration)))
-      .child(mark(t, state, byPriority && !a.pinned, this.markToggle(a)));
+      .child(mark(t, state, byPriority && !a.pinned, this.markToggle(a), true, this.unread.has(a.address)));
   }
 
   subRow(t, parent, { terminal: k, status, lines }, shown, listed, byPriority) {
