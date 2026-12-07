@@ -57,7 +57,7 @@ function appIcon(program, size, t) {
     : image(program.icon).size(size).flex_none();
 }
 
-function mark(t, status, compact = false, toggle = null, wide = true) {
+function mark(t, status, compact = false, toggle = null, wide = true, manual = false) {
   const clickable = el => toggle
     ? el.id(toggle.id).cursor_pointer().tooltip(toggle.title).py(3)
       .on_click((_e, cx) => { cx.stop_propagation(); toggle.onToggle(cx); })
@@ -68,7 +68,8 @@ function mark(t, status, compact = false, toggle = null, wide = true) {
   if (status === "working") return clickable(slot.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900)));
   const dot = div().size(8).rounded_full();
   if (status === "idle") return clickable(slot.child(dot.border(1.5).border_color(t.idle ?? t.dim)));
-  return status === "done" ? clickable(slot.child(dot.bg(t.done))) : slot;
+  // A manual unread mark keeps the Done status but paints amber, so a row the user flagged reads apart from a truly finished row.
+  return status === "done" ? clickable(slot.child(dot.bg(manual ? "#EAA100" : t.done))) : slot;
 }
 
 // Agent address -> helpers folded (true) or shown (false), as the person last chose. Read fresh
@@ -265,7 +266,7 @@ export class AgentList {
           })
           .child(svg(`mods/workspace-chrome/${a.pinned ? "pin-off" : "pin"}.svg`).size(13))))
       .when(this.hovered !== a.address, el => el.child(div().flex_none().text_size(11.5).text_color(t.dim).child(duration)))
-      .child(mark(t, state, byPriority && !a.pinned, this.markToggle(a)));
+      .child(mark(t, state, byPriority && !a.pinned, this.markToggle(a), true, this.unread.has(a.address)));
   }
 
   subRow(t, parent, { terminal: k, status, lines }, shown, listed, byPriority) {
@@ -331,11 +332,14 @@ export class AgentList {
     const ordered = [...pinned, ...rest];
     setAgentOrder(ordered.map(({ agent }) => agent.address));
     // A fixed cell centered in the rail: the rail is wider where window buttons sit above it.
-    if (rail) return ordered.map(({ agent: a }, i) => h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(40).h(26).px(1).gap(3)
-      .rounded(6).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
-      .tooltip(`${a.space_name} · ${a.tab_name}`).on_click(() => run("pane.focus", { pane: a.pane }))
-      .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
-      .child(mark(t, this.effStatus(a), true, this.markToggle(a), false))));
+    if (rail) return ordered.map(({ agent: a }, i) => {
+      const manual = this.unread.has(a.address);
+      return h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(40).h(26).px(1).gap(3)
+        .rounded(6).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
+        .tooltip(`${a.space_name} · ${a.tab_name}`).on_click(() => run("pane.focus", { pane: a.pane }))
+        .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
+        .child(mark(t, this.effStatus(a), true, this.markToggle(a), false, manual)));
+    });
 
     const titles = labelsFor(ordered.map(({ agent }) => agent));
     const shown = focused()?.agent;
