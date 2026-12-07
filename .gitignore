@@ -1,2 +1,26 @@
 *.png
 .ai/
+
+# Dependencies
+node_modules/
+
+# Editor / OS
+.DS_Store
+*~
+*.swp
+*.swo
+*.tmp
+
+# Local agent / AI state
+.pi/
+.brain/
+AGENTS.local.md
+
+# Build output
+dist/
+build/
+target/
+
+# Generated API declarations (uncomment to ignore instead of pinning)
+# mods/**/*.d.ts
+# herdr.d.ts
