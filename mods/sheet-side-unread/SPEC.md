@@ -14,15 +14,18 @@ unread until you click again.
 
 - One item is one agent row, the whole terminal. Helper sub-rows keep
   their live marks and are not clickable.
-- Click the status mark at the row end. It toggles manual unread for
-  that agent address. The row click still focuses the pane. The mark
-  click must not focus anything.
-- Effective status: working and blocked always show live. Otherwise an
-  unread mark shows Done. Otherwise the live status shows.
+- Click the status mark at the row end when the row shows an idle or
+  done dot. It toggles manual unread for that agent address. The row
+  click still focuses the pane. The mark click must not focus anything.
+- A working spinner or a blocked "Needs you" pill is not a mark control.
+  A click there only focuses the pane.
+- Effective status: working and blocked always show live and clear any
+  mark. Otherwise an unread mark shows Done. Otherwise the live status
+  shows.
 - Unread rows group and sort as Done. Their age keeps counting from the
   last real state change. A fresh agent report still outranks them.
-- Manual unread never auto clears. Looking at the pane changes nothing.
-  Only clicking the mark again clears it.
+- A mark clears when the agent reports working or blocked. Looking at
+  the pane changes nothing. Clicking the mark again also clears it.
 - State is screen-local. It lives in this mod copy's localStorage under
   the key `unread`, as a list of agent addresses. Gone terminals are
   pruned from the list. Nothing is shared with other Herdr windows.

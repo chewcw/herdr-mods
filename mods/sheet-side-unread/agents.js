@@ -187,6 +187,7 @@ export class AgentList {
   }
 
   markToggle(a) {
+    if (a.status === "working" || a.status === "blocked") return null;
     const unread = this.unread.has(a.address);
     return {
       id: `unread-${a.address}`,
