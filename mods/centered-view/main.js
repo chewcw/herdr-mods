@@ -28,7 +28,10 @@ export default class CenteredView extends View {
       const width = layoutOptions().centered_width;
       const active = spaces().find((s) => s.active);
       const tab = active && active.tabs.find((t) => t.active);
-      const count = tab ? panes().filter((p) => p.tab === tab.id && p.terminal).length : 0;
+      const mine = tab ? panes().filter((p) => p.tab === tab.id && p.terminal) : [];
+      // A zoomed tab shows one pane, so count the zoomed pane only.
+      // A zoomed tab with no zoomed terminal pane falls back to full width.
+      const count = tab && tab.zoomed ? mine.filter((p) => p.zoomed).length : mine.length;
       if (Boolean(tab) && count === 1 && WIDTHS[width]) {
         mode = "center";
         target = WIDTHS[width];
