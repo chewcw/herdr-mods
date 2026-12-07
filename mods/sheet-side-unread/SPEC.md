@@ -8,7 +8,7 @@ toggle to each agent row. Everything else stays identical.
 Herdr flips an agent from Done to Idle the moment you look at its pane.
 There is no way to flag it back. This mod lets you click the status dot
 at the end of an agent row to force that row back to unread. It stays
-unread until you click again.
+unread until the user clicks again or the agent starts work or asks for help.
 
 ## Behavior
 
