@@ -208,7 +208,7 @@
     "centered_width": {
       "kind": "choice",
       "label": "Centered width",
-      "description": "Max width of a single terminal. Split tabs always use full width.",
+      "description": "Max width of a single terminal. Split tabs always use full width. The watcher sizes the tab area.",
       "default": "Medium",
       "choices": [
         {
@@ -227,30 +227,7 @@
           "value": "Wide",
           "label": "Wide"
         }
-      ],
-      "set": {
-        "Narrow": {
-          "main": {
-            "size": {
-              "px": 880
-            }
-          }
-        },
-        "Medium": {
-          "main": {
-            "size": {
-              "px": 1100
-            }
-          }
-        },
-        "Wide": {
-          "main": {
-            "size": {
-              "px": 1320
-            }
-          }
-        }
-      }
+      ]
     }
   },
   "type": "row",
@@ -491,7 +468,6 @@
             {
               "id": "centered-watcher",
               "type": "block",
-              "hidden": true,
               "content": {
                 "mod": "centered-view"
               }

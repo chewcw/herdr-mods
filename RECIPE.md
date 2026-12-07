@@ -23,9 +23,10 @@ The same main window: spaces sidebar on the left, tabs on top, one terminal in t
 
 ## Watch out
 
-- The watcher polls on a 500 ms timer because commands issued during `render()` never take effect. The timer keeps running while the block is hidden, which is what keeps this working.
+- The watcher polls on a 500 ms timer because commands issued during `render()` never take effect. The host block must stay visible. A hidden block never starts its copy, and centering silently stops.
+- Deploy with `cp` plus `touch` on the copied files. Replacing the mod folder with `rm` plus `cp` does not hot reload the running copy. Touching the files does.
 - A fresh checkout starts with no saved choice, so the first run uses Medium. A saved Off choice survives updates and looks like centering is broken. Check Settings and Look first.
-- The option patches the `main` block id, so do not rename `main` or `sheet` in the clone. The pane gaps option keeps working because those ids stay.
+- Do not rename the `sheet`, `center-left`, `center-right`, or `sheet-right-margin` ids. The mod drives them by id. The pane gaps option keeps working because those ids stay.
 - Only the active tab is watched. Background tabs are untouched.
 
 ## Done when
