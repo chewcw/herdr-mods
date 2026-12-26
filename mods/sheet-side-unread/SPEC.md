@@ -14,6 +14,9 @@ unread until the user clicks again or the agent starts work or asks for help.
 
 - One item is one agent row, the whole terminal. Helper sub-rows keep
   their live marks and are not clickable.
+- Each agent row shows its terminal address as muted text. A remote
+  row shows the full address with its machine prefix. The rail
+  tooltip includes the address.
 - Click the status mark at the row end when the row shows an idle or
   done dot. It toggles manual unread for that agent address. The row
   click still focuses the pane. The mark click must not focus anything.

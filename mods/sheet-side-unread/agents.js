@@ -255,7 +255,7 @@ export class AgentList {
       .child(h_flex().flex_1().min_w(0).items_center().gap(5)
         .child(div().min_w(0).max_w(full && detail ? 112 : 200).truncate().text_color(state === "idle" && !a.focused ? t.muted : t.foreground).child(title))
         .when(full && Boolean(detail), el => el.child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(`· ${detail}`))))
-      .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
+      .child(div().flex_none().text_size(11).text_color(t.dim).child(a.address))
       .when(members.length > 0, el => el.child(h_flex().id(`helper-fold-${a.address}`).gap(2).flex_none().items_center()
         .text_size(11.5).text_color(folded ? t[helperStatus] ?? t.dim : t.dim)
         .when(!forced, btn => btn.h(18).px(3).rounded(4).cursor_pointer()
@@ -343,7 +343,7 @@ export class AgentList {
       const manual = this.unread.has(a.address);
       return h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(40).h(26).px(1).gap(3)
         .rounded(6).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
-        .tooltip(`${a.space_name} · ${a.tab_name}`).on_click(() => run("pane.focus", { pane: a.pane }))
+        .tooltip(`${a.space_name} · ${a.tab_name} · ${a.address}`).on_click(() => run("pane.focus", { pane: a.pane }))
         .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
         .child(mark(t, this.effStatus(a), true, this.markToggle(a), false, manual)));
     });
