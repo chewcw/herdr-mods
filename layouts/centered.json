@@ -360,7 +360,7 @@
                     "pane": {
                       "header": {
                         "content": {
-                          "mod": "sheet-pane"
+                          "mod": "sheet-pane-address"
                         },
                         "height": 32,
                         "program_background": true
