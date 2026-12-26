@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home } from "herdr";
+import { panes, props, run, theme, home, notify } from "herdr";
 
 function icon(p, size, color) {
   if (!p?.icon) return null;
@@ -82,6 +82,17 @@ export default class Pane extends View {
         .child(svg("mods/pane/unzoom.svg").size(12))
         .child(`Zoomed · ${all.filter(o => o.tab === p.tab).length} panes`)))
       .child(div().flex_1().truncate().text_color(t.dim).child(p.branch ? `${folder(p.cwd)} · ${p.branch}` : folder(p.cwd)))
+      .when(Boolean(p.terminal), el => el.child(div()
+        .id(`ph-address-${pane}`)
+        .flex_none().px(6).py(2).rounded(4)
+        .text_size(11).text_color(t.muted)
+        .hover(s => s.bg(t.hover).text_color(t.foreground))
+        .on_click((_e, cx) => {
+          cx.stop_propagation();
+          cx.write_to_clipboard(p.terminal);
+          notify({ title: "Address copied", body: p.terminal, timeout: 1600 });
+        })
+        .child(p.terminal)))
       .when(st === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
       .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))
       .when(st === "done", el => el.child(div().size(7).flex_none().rounded(4).bg(t.done)))
