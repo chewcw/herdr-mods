@@ -32,9 +32,12 @@ unread until the user clicks again or the agent starts work or asks for help.
   last real state change. A fresh agent report still outranks them.
 - A mark clears when the agent reports working or blocked. Looking at
   the pane changes nothing. Clicking the mark again also clears it.
-- State is screen-local. It lives in this mod copy's localStorage under
-  the key `unread`, as a list of agent addresses. Gone terminals are
-  pruned from the list. Nothing is shared with other Herdr windows.
+- State is app-wide for this Herdr install. It lives in the shared
+  store under the key `sheet-side-unread.unread`, as a list of agent
+  addresses. Toggling, clearing, or pruning a mark in one window
+  changes the same list in every window. Gone terminals are pruned
+  from the list. The copy that first loads the shared list seeds it
+  from its old localStorage list under `unread`.
 - Hovering the mark says what clicking does: "Mark unread" or
   "Mark read". The mark gets a pointer cursor.
 - Rail mode rows get the same clickable mark. Priority and grouped
@@ -43,7 +46,8 @@ unread until the user clicks again or the agent starts work or asks for help.
 ## Out of scope
 
 - Core done/idle logic unchanged.
-- No sync to other Herdr windows.
+- No sync between machines or installs. The shared store is this
+  install's store.
 - No per-turn tracking inside a session.
 - No new sounds, badges, or keys.
 - Shipped `sheet-side` and the `main` layout stay untouched. A layout
@@ -62,3 +66,6 @@ unread until the user clicks again or the agent starts work or asks for help.
   list as before.
 - Click an idle dot: the row shows Done with its age. Click again: back
   to Idle. Looking at the pane does not clear it. Restart keeps marks.
+- Two windows on one layout show the same marks live. A mark toggled
+  in one window marks it in the other. Toggling a different agent in
+  the second window keeps the first mark.
