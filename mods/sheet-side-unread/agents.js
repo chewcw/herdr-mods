@@ -323,11 +323,11 @@ export class AgentList {
       return { ...agent, pinned: request.pinned };
     });
     const listed = new Map(list.map(a => [a.address, a.status]));
-    // Drop unread marks whose terminals are gone.
-    if (this.unread.size) {
+    const marks = this.refreshUnread();
+    if (marks.size) {
       let pruned = false;
-      for (const address of this.unread) if (!listed.has(address)) { this.unread.delete(address); pruned = true; }
-      if (pruned && this.persist) localStorage.setItem("unread", JSON.stringify([...this.unread]));
+      for (const address of marks) if (!listed.has(address)) { marks.delete(address); pruned = true; }
+      if (pruned) this.saveUnread(marks);
     }
     const families = new Map();
     for (const k of all) {
