@@ -1,6 +1,6 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import { agents, terminals, panes, focused, spaces, hc, run, shared, setShared, setAgentOrder, window, layoutOptions } from "herdr";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -81,6 +81,17 @@ function helperChoices() {
   } catch { return {}; }
 }
 const saveHelperChoices = choices => localStorage.setItem("helpers.folded", JSON.stringify(choices));
+const unreadKey = "sheet-side-unread.unread";
+const unreadMarks = () => {
+  const stored = shared(unreadKey);
+  return Array.isArray(stored) ? new Set(stored.filter(a => typeof a === "string")) : null;
+};
+const legacyUnreadMarks = () => {
+  try {
+    const stored = JSON.parse(localStorage.getItem("unread") ?? "[]");
+    return new Set(Array.isArray(stored) ? stored.filter(a => typeof a === "string") : []);
+  } catch { return new Set(); }
+};
 
 export class AgentList {
   constructor(cx, persist) {
