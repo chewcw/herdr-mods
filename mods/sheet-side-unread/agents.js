@@ -104,13 +104,7 @@ export class AgentList {
     try { this.changed = JSON.parse(localStorage.getItem("agents.changed") ?? "{}"); }
     catch { this.changed = {}; }
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
-    // Manual unread marks, by agent address. Screen-local, kept across restarts.
-    // Working and blocked always show live; otherwise a mark shows Done.
-    // Marks never auto clear. Only clicking the mark again clears one.
-    try {
-      const stored = JSON.parse(localStorage.getItem("unread") ?? "[]");
-      this.unread = new Set(Array.isArray(stored) ? stored.filter(a => typeof a === "string") : []);
-    } catch { this.unread = new Set(); }
+    this.unread = this.refreshUnread();
 
     if (persist) cx.timer.every(30000, cx => { if (window()?.visible && agents().length) cx.notify(); });
   }
@@ -203,12 +197,9 @@ export class AgentList {
   }
 
   toggleUnread(address, cx) {
-    this.unread.has(address) ? this.unread.delete(address) : this.unread.add(address);
-    if (this.persist) {
-      const kept = [...this.unread].slice(-500);
-      this.unread = new Set(kept);
-      localStorage.setItem("unread", JSON.stringify(kept));
-    }
+    const marks = this.refreshUnread();
+    if (marks.has(address)) marks.delete(address); else marks.add(address);
+    this.saveUnread(marks);
     cx.notify();
   }
 
