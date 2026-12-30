@@ -1,6 +1,6 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import { agents, terminals, panes, focused, spaces, hc, run, shared, setShared, setAgentOrder, window, layoutOptions } from "herdr";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -81,7 +81,11 @@ function helperChoices() {
   } catch { return {}; }
 }
 const saveHelperChoices = choices => localStorage.setItem("helpers.folded", JSON.stringify(choices));
-
+const unreadKey = "sheet-side-unread.unread";
+const unreadMarks = () => {
+  const stored = shared(unreadKey);
+  return Array.isArray(stored) ? new Set(stored.filter(a => typeof a === "string")) : null;
+};
 export class AgentList {
   constructor(cx, persist) {
     this.persist = persist;
@@ -93,13 +97,7 @@ export class AgentList {
     try { this.changed = JSON.parse(localStorage.getItem("agents.changed") ?? "{}"); }
     catch { this.changed = {}; }
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
-    // Manual unread marks, by agent address. Screen-local, kept across restarts.
-    // Working and blocked always show live; otherwise a mark shows Done.
-    // Marks never auto clear. Only clicking the mark again clears one.
-    try {
-      const stored = JSON.parse(localStorage.getItem("unread") ?? "[]");
-      this.unread = new Set(Array.isArray(stored) ? stored.filter(a => typeof a === "string") : []);
-    } catch { this.unread = new Set(); }
+    this.unread = this.refreshUnread();
 
     if (persist) cx.timer.every(30000, cx => { if (window()?.visible && agents().length) cx.notify(); });
   }
@@ -176,13 +174,25 @@ export class AgentList {
     return this.unread.has(a.address) ? "done" : a.status;
   }
 
+  refreshUnread() {
+    const stored = unreadMarks();
+    if (stored) this.unread = stored;
+    else if (this.persist) this.unread = this.saveUnread(new Set());
+    else this.unread = new Set();
+    return this.unread;
+  }
+
+  saveUnread(marks) {
+    const kept = [...marks].slice(-500);
+    this.unread = new Set(kept);
+    if (this.persist) setShared(unreadKey, kept);
+    return this.unread;
+  }
+
   toggleUnread(address, cx) {
-    this.unread.has(address) ? this.unread.delete(address) : this.unread.add(address);
-    if (this.persist) {
-      const kept = [...this.unread].slice(-500);
-      this.unread = new Set(kept);
-      localStorage.setItem("unread", JSON.stringify(kept));
-    }
+    const marks = this.refreshUnread();
+    if (marks.has(address)) marks.delete(address); else marks.add(address);
+    this.saveUnread(marks);
     cx.notify();
   }
 
@@ -199,9 +209,10 @@ export class AgentList {
   track(list, now) {
     let dirty = false;
     let clearedMark = false;
+    const marks = this.refreshUnread();
     for (const a of list) {
-      if ((a.status === "working" || a.status === "blocked") && this.unread.has(a.address)) {
-        this.unread.delete(a.address);
+      if ((a.status === "working" || a.status === "blocked") && marks.has(a.address)) {
+        marks.delete(a.address);
         clearedMark = true;
       }
       const status = a.status === "done" ? "idle" : a.status;
@@ -210,7 +221,7 @@ export class AgentList {
       this.changed[a.address] = { s: status, at: now };
       dirty = true;
     }
-    if (clearedMark && this.persist) localStorage.setItem("unread", JSON.stringify([...this.unread]));
+    if (clearedMark) this.saveUnread(marks);
     if (!dirty) return;
     const addresses = new Set(list.map(a => a.address));
     for (const [address, entry] of Object.entries(this.changed)) {
@@ -292,6 +303,7 @@ export class AgentList {
   }
 
   rows(t, rail) {
+    this.refreshUnread();
     const all = terminals();
     if (this.persist) this.restorePins(all);
     const list = agents().map(agent => {
@@ -304,11 +316,11 @@ export class AgentList {
       return { ...agent, pinned: request.pinned };
     });
     const listed = new Map(list.map(a => [a.address, a.status]));
-    // Drop unread marks whose terminals are gone.
-    if (this.unread.size) {
+    const marks = this.refreshUnread();
+    if (marks.size) {
       let pruned = false;
-      for (const address of this.unread) if (!listed.has(address)) { this.unread.delete(address); pruned = true; }
-      if (pruned && this.persist) localStorage.setItem("unread", JSON.stringify([...this.unread]));
+      for (const address of marks) if (!listed.has(address)) { marks.delete(address); pruned = true; }
+      if (pruned) this.saveUnread(marks);
     }
     const families = new Map();
     for (const k of all) {

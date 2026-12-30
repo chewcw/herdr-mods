@@ -12,6 +12,7 @@ node_modules/
 *.tmp
 
 # Local agent / AI state
+**/SPEC.md
 .pi/
 .brain/
 AGENTS.local.md
