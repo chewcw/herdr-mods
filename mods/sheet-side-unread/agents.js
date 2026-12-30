@@ -216,9 +216,10 @@ export class AgentList {
   track(list, now) {
     let dirty = false;
     let clearedMark = false;
+    const marks = this.refreshUnread();
     for (const a of list) {
-      if ((a.status === "working" || a.status === "blocked") && this.unread.has(a.address)) {
-        this.unread.delete(a.address);
+      if ((a.status === "working" || a.status === "blocked") && marks.has(a.address)) {
+        marks.delete(a.address);
         clearedMark = true;
       }
       const status = a.status === "done" ? "idle" : a.status;
@@ -227,7 +228,7 @@ export class AgentList {
       this.changed[a.address] = { s: status, at: now };
       dirty = true;
     }
-    if (clearedMark && this.persist) localStorage.setItem("unread", JSON.stringify([...this.unread]));
+    if (clearedMark) this.saveUnread(marks);
     if (!dirty) return;
     const addresses = new Set(list.map(a => a.address));
     for (const [address, entry] of Object.entries(this.changed)) {
@@ -309,6 +310,7 @@ export class AgentList {
   }
 
   rows(t, rail) {
+    this.refreshUnread();
     const all = terminals();
     if (this.persist) this.restorePins(all);
     const list = agents().map(agent => {
