@@ -187,6 +187,21 @@ export class AgentList {
     return this.unread.has(a.address) ? "done" : a.status;
   }
 
+  refreshUnread() {
+    const stored = unreadMarks();
+    if (stored) this.unread = stored;
+    else if (this.persist) this.unread = this.saveUnread(legacyUnreadMarks());
+    else this.unread = new Set();
+    return this.unread;
+  }
+
+  saveUnread(marks) {
+    const kept = [...marks].slice(-500);
+    this.unread = new Set(kept);
+    if (this.persist) setShared(unreadKey, kept);
+    return this.unread;
+  }
+
   toggleUnread(address, cx) {
     this.unread.has(address) ? this.unread.delete(address) : this.unread.add(address);
     if (this.persist) {
