@@ -36,8 +36,7 @@ unread until the user clicks again or the agent starts work or asks for help.
   store under the key `sheet-side-unread.unread`, as a list of agent
   addresses. Toggling, clearing, or pruning a mark in one window
   changes the same list in every window. Gone terminals are pruned
-  from the list. The copy that first loads the shared list seeds it
-  from its old localStorage list under `unread`.
+  from the list.
 - Hovering the mark says what clicking does: "Mark unread" or
   "Mark read". The mark gets a pointer cursor.
 - Rail mode rows get the same clickable mark. Priority and grouped

@@ -86,13 +86,6 @@ const unreadMarks = () => {
   const stored = shared(unreadKey);
   return Array.isArray(stored) ? new Set(stored.filter(a => typeof a === "string")) : null;
 };
-const legacyUnreadMarks = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem("unread") ?? "[]");
-    return new Set(Array.isArray(stored) ? stored.filter(a => typeof a === "string") : []);
-  } catch { return new Set(); }
-};
-
 export class AgentList {
   constructor(cx, persist) {
     this.persist = persist;
@@ -184,7 +177,7 @@ export class AgentList {
   refreshUnread() {
     const stored = unreadMarks();
     if (stored) this.unread = stored;
-    else if (this.persist) this.unread = this.saveUnread(legacyUnreadMarks());
+    else if (this.persist) this.unread = this.saveUnread(new Set());
     else this.unread = new Set();
     return this.unread;
   }
